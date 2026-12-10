@@ -1,15 +1,18 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { supabaseFetch } from './fetch';
+import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY } from '@/lib/public-config';
 
 function createSupabaseClient() {
   // import.meta.env côté navigateur (remplacé au build), process.env côté serveur.
   const SUPABASE_URL =
     import.meta.env['VITE_SUPABASE_URL'] ||
-    (typeof process !== 'undefined' ? process.env['SUPABASE_URL'] : undefined);
+    (typeof process !== 'undefined' ? process.env['SUPABASE_URL'] : undefined) ||
+    PUBLIC_SUPABASE_URL;
   const SUPABASE_PUBLISHABLE_KEY =
     import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] ||
-    (typeof process !== 'undefined' ? process.env['SUPABASE_PUBLISHABLE_KEY'] : undefined);
+    (typeof process !== 'undefined' ? process.env['SUPABASE_PUBLISHABLE_KEY'] : undefined) ||
+    PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
     const missing = [

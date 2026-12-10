@@ -1,3 +1,5 @@
+import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY } from "./public-config";
+
 // Variables d'environnement côté serveur.
 // Sur Vercel, définir SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY (ou les variantes VITE_*).
 function read(name: string): string | undefined {
@@ -7,12 +9,12 @@ function read(name: string): string | undefined {
   return env[name];
 }
 
-export function supabaseUrl(): string | undefined {
-  return read("SUPABASE_URL") ?? read("VITE_SUPABASE_URL");
+export function supabaseUrl(): string {
+  return read("SUPABASE_URL") ?? read("VITE_SUPABASE_URL") ?? PUBLIC_SUPABASE_URL;
 }
 
-export function supabasePublishableKey(): string | undefined {
-  return read("SUPABASE_PUBLISHABLE_KEY") ?? read("VITE_SUPABASE_PUBLISHABLE_KEY");
+export function supabasePublishableKey(): string {
+  return read("SUPABASE_PUBLISHABLE_KEY") ?? read("VITE_SUPABASE_PUBLISHABLE_KEY") ?? PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 }
 
 export function supabaseServiceRoleKey(): string | undefined {
