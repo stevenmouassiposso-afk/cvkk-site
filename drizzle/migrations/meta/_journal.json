@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1791665070149,
+      "tag": "0000_editorial_publications",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794359290649,
+      "tag": "0001_drop_public_storage_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795078328486,
+      "tag": "0002_restrict_has_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795081895340,
+      "tag": "0003_private_assistant_conversations",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796111590144,
+      "tag": "0004_institutional_editorial_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796111901067,
+      "tag": "0005_enforce_content_revalidation",
+      "breakpoints": true
+    }
+  ]
+}

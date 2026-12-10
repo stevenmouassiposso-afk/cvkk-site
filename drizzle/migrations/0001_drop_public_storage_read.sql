@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Read published files" ON storage.objects;
