@@ -16,7 +16,9 @@ for (const name of await readdir(assetsDir)) {
   const meta = JSON.parse(await readFile(file, "utf8"));
   if (!meta.url.startsWith("/__l5e/")) continue; // déjà local
   const target = path.join(mediaDir, meta.original_filename);
-  const exists = await stat(target).then((s) => s.size === meta.size).catch(() => false);
+  const exists = await stat(target)
+    .then((s) => s.size === meta.size)
+    .catch(() => false);
   if (!exists) {
     const res = await fetch(SOURCE + meta.url).catch(() => null);
     if (!res?.ok) {

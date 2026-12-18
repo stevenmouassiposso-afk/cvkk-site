@@ -1,2 +1,6 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
-export const Route=createFileRoute('/articles/')({beforeLoad:()=>{throw redirect({to:'/actualites',statusCode:301});}});
+import { createFileRoute, redirect } from "@tanstack/react-router";
+export const Route = createFileRoute("/articles/")({
+  beforeLoad: () => {
+    throw redirect({ to: "/actualites", statusCode: 301 });
+  },
+});

@@ -1,4 +1,5 @@
 ## Application structure
+
 - Keep shared navigation and footer in the root layout and individual public content pages in leaf routes, so every menu destination has its own metadata and working URL.
 - Centralize site-wide styles in the semantic design system and reusable content in shared modules to maintain consistent presentation across pages.
 - Keep confirmed map statistics in the shared content module so unverified counts cannot reappear through separate map markup.

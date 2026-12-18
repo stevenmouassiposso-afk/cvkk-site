@@ -5,17 +5,25 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/couloir-vert-logo.png.asset.json";
 
 const links = [
- { to: '/', label: 'Accueil' }, { to: '/le-couloir-vert', label: 'Le Couloir Vert' },
- { to: '/priorites', label: 'Nos priorités' }, { to: '/territoires', label: 'Les territoires' },
- { to: '/gouvernance', label: 'Gouvernance' }, { to: '/actualites', label: 'Actualités' },
- { to: '/documentation', label: 'Documentation' }, { to: '/participer', label: 'Participer' },
+  { to: "/", label: "Accueil" },
+  { to: "/le-couloir-vert", label: "Le Couloir Vert" },
+  { to: "/priorites", label: "Nos priorités" },
+  { to: "/territoires", label: "Les territoires" },
+  { to: "/gouvernance", label: "Gouvernance" },
+  { to: "/actualites", label: "Actualités" },
+  { to: "/documentation", label: "Documentation" },
+  { to: "/participer", label: "Participer" },
 ] as const;
 export function Brand() {
   return (
     <Link to="/" className="brand">
       <img src={logo.url} alt="Logo Couloir Vert" />
       <div>
-        <strong>COULOIR VERT<br />KIVU-KINSHASA</strong>
+        <strong>
+          COULOIR VERT
+          <br />
+          KIVU-KINSHASA
+        </strong>
         <span>Paix · Développement · Nature</span>
       </div>
     </Link>
@@ -41,7 +49,19 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
-      <div className="language-control" aria-label="Langue"><Button variant="ghost" size="sm" aria-pressed={true} title="Français">FR</Button><Button variant="ghost" size="sm" disabled title="English — contenus en attente de validation">EN</Button></div>
+      <div className="language-control" aria-label="Langue">
+        <Button variant="ghost" size="sm" aria-pressed={true} title="Français">
+          FR
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled
+          title="English — contenus en attente de validation"
+        >
+          EN
+        </Button>
+      </div>
       <Button
         variant="heroOutline"
         size="icon"
@@ -132,7 +152,9 @@ export function SiteFooter() {
           ))}
         </nav>
         <Link to="/administration">Espace rédaction</Link>
-        <Link to="/questions" className="ml-4">Poser une question</Link>
+        <Link to="/questions" className="ml-4">
+          Poser une question
+        </Link>
         <p>couloirvert.org © 2026</p>
       </div>
     </footer>

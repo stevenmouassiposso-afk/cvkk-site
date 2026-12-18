@@ -24,12 +24,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm test
+      - id: pages
+        uses: actions/configure-pages@v5
+      # Build statique (prérendu + shell SPA) servi sous /<nom-du-dépôt>/.
+      # TanStack Start + Nitro écrit dans .output/public, pas dans dist.
       - run: npm run build
-      - uses: actions/configure-pages@v5
+        env:
+          GITHUB_PAGES: "true"
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: .output/public
 
   deploy:
     needs: build
@@ -39,4 +46,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v
+        uses: actions/deploy-pages@v5

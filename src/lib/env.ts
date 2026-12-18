@@ -14,7 +14,11 @@ export function supabaseUrl(): string {
 }
 
 export function supabasePublishableKey(): string {
-  return read("SUPABASE_PUBLISHABLE_KEY") ?? read("VITE_SUPABASE_PUBLISHABLE_KEY") ?? PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  return (
+    read("SUPABASE_PUBLISHABLE_KEY") ??
+    read("VITE_SUPABASE_PUBLISHABLE_KEY") ??
+    PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  );
 }
 
 export function supabaseServiceRoleKey(): string | undefined {

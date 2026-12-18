@@ -71,7 +71,8 @@ export async function answerPublicQuestion(request: Request) {
       if (error instanceof GatewayError) {
         console.error("Assistant Gateway", error.code, error.ids);
         if (error.httpStatus === 402) return "Service temporairement indisponible.";
-        if (error.httpStatus === 429) return "Trop de questions en peu de temps. Réessayez dans un instant.";
+        if (error.httpStatus === 429)
+          return "Trop de questions en peu de temps. Réessayez dans un instant.";
       }
       return "La réponse n’a pas pu être terminée. Vous pouvez reposer votre question.";
     },
