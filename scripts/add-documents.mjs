@@ -1,10 +1,10 @@
 // Publie dans la rubrique Documentation les fichiers listés dans
-// supabase/seed/documents.json (dépôt dans le bucket privé + fiche publiée).
+// seed-documents/documents.json (dépôt dans le bucket privé + fiche publiée).
 // Usage : node --env-file=.env scripts/add-documents.mjs
 // Lancé aussi automatiquement avant chaque build (npm run prebuild) : sans effet
 // si le document est déjà publié.
 // Nécessite SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY, et au moins un compte
-// « validateur » (voir supabase/grant-roles.sql), enregistré comme auteur.
+// « validateur » (table user_roles), enregistré comme auteur.
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
@@ -27,13 +27,14 @@ const { data: roles, error: roleError } = await db
   .limit(1);
 if (roleError || !roles?.length) {
   console.warn(
-    "add-documents : aucun compte validateur (supabase/grant-roles.sql), étape ignorée.",
+    "add-documents : aucun compte validateur (table user_roles), étape ignorée.",
   );
   process.exit(0);
 }
 const authorId = roles[0].user_id;
 
-const docs = JSON.parse(await readFile("supabase/seed/documents.json", "utf8"));
+const listFile = "seed-documents/documents.json";
+const docs = JSON.parse(await readFile(listFile, "utf8").catch(() => "[]"));
 for (const doc of docs) {
   const { data: existing } = await db
     .from("publications")
@@ -45,7 +46,7 @@ for (const doc of docs) {
     console.log(`= déjà présent : ${doc.title}`);
     continue;
   }
-  const bytes = await readFile(`supabase/seed/documents/${doc.file}`);
+  const bytes = await readFile(`seed-documents/${doc.file}`);
   const filePath = `${randomUUID()}/${doc.file.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
   const up = await db.storage
     .from("publications")
