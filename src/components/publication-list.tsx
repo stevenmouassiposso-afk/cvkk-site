@@ -103,7 +103,7 @@ export function PublicationList({ kind }: { kind: "article" | "document" }) {
             <small>
               {p.theme} · {new Date(p.created_at).toLocaleDateString("fr-FR")} · {p.territory}
             </small>
-            <StatusBadge status={p.project_status} />
+            {kind === "article" && <StatusBadge status={p.project_status} />}
             <h3>{p.title}</h3>
             <p>{p.body.slice(0, 180)}</p>
             {p.source && <p className="source-note">Source : {p.source}</p>}
