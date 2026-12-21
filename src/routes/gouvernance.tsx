@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowDown } from "lucide-react";
 import { PageCover } from "@/components/site-sections";
+import { BookletGovernance } from "@/components/booklet-sections";
 import { institutionalQuery } from "@/lib/institutional";
 import { pageHead } from "@/lib/site-content";
 export const Route = createFileRoute("/gouvernance")({
@@ -108,6 +109,7 @@ function Governance() {
           </>
         )}
       </section>
+      <BookletGovernance />
     </>
   );
 }

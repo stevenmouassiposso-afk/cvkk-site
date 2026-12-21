@@ -46,12 +46,18 @@ for (const doc of docs) {
     console.log(`= déjà présent : ${doc.title}`);
     continue;
   }
-  const bytes = await readFile(`seed-documents/${doc.file}`);
-  const filePath = `${randomUUID()}/${doc.file.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-  const up = await db.storage
-    .from("publications")
-    .upload(filePath, bytes, { contentType: "application/pdf" });
-  if (up.error) throw up.error;
+  // Fichier public (public/documents) : servi par le site, pas de dépôt dans le stockage privé.
+  const isPublic = doc.public !== false;
+  const bytes = await readFile(isPublic ? `public/documents/${doc.file}` : `seed-documents/${doc.file}`);
+  const filePath = isPublic
+    ? `/documents/${doc.file}`
+    : `${randomUUID()}/${doc.file.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+  if (!isPublic) {
+    const up = await db.storage
+      .from("publications")
+      .upload(filePath, bytes, { contentType: "application/pdf" });
+    if (up.error) throw up.error;
+  }
   const ins = await db.from("publications").insert({
     kind: "document",
     title: doc.title,
@@ -68,7 +74,7 @@ for (const doc of docs) {
     author_id: authorId,
   });
   if (ins.error) {
-    await db.storage.from("publications").remove([filePath]);
+    if (!isPublic) await db.storage.from("publications").remove([filePath]);
     throw ins.error;
   }
   console.log(`✓ publié : ${doc.title}`);

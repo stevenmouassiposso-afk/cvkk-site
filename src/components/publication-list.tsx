@@ -32,6 +32,12 @@ export function PublicationList({ kind }: { kind: "article" | "document" }) {
     setError("");
     setBusy(id);
     try {
+      // Textes officiels publics : servis directement par le site (public/documents).
+      const entry = data.find((p) => p.id === id);
+      if (entry?.file_path?.startsWith("/documents/")) {
+        window.location.href = `${import.meta.env.BASE_URL.replace(/\/$/, "")}${entry.file_path}`;
+        return;
+      }
       const { url } = await getLink({ data: id });
       window.location.href = url;
     } catch {

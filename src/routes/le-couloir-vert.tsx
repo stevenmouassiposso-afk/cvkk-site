@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageCover } from "@/components/site-sections";
+import { BookletTerritory } from "@/components/booklet-sections";
 import { projectSections, pageHead, signature, siteDescription } from "@/lib/site-content";
 export const Route = createFileRoute("/le-couloir-vert")({
   head: () => pageHead("Comprendre le Couloir Vert", siteDescription),
@@ -46,6 +47,7 @@ function Project() {
           </Link>
         </div>
       </section>
+      <BookletTerritory />
     </>
   );
 }

@@ -210,3 +210,154 @@ export function pageHead(title: string, description: string) {
     ],
   };
 }
+
+// Éléments repris du booklet institutionnel (pages 4 à 16). Texte officiel : ne pas en modifier le sens.
+export const bookletSource = "Booklet institutionnel du Couloir Vert Kivu-Kinshasa";
+export const booklet = {
+  map: {
+    src: "/media/couloir-vert-afrique-rdc.jpg",
+    alt: "Cartes situant le Couloir Vert Kivu-Kinshasa en Afrique et en République Démocratique du Congo",
+    credit: "© Paul Goddart",
+    source: "Booklet institutionnel, page 5",
+  },
+  territory: {
+    title: "Un territoire d’envergure nationale",
+    text: "Il s’étend sur près de 2 400 km, traverse 41 territoires et 166 entités territoriales décentralisées, reliant l’Est du pays à Kinshasa via la RN4 entre Beni et Kisangani, puis le fleuve Congo jusqu’à Kinshasa.",
+    population: "Il concerne environ 31,5 millions d’habitants répartis dans plusieurs provinces :",
+    provinces: [
+      "Nord-Kivu",
+      "Ituri",
+      "Tshopo",
+      "Bas-Uele",
+      "Équateur",
+      "Mongala",
+      "Tshuapa",
+      "Maï-Ndombe",
+      "Sud-Ubangi",
+      "Ville-Province de Kinshasa",
+    ],
+    source: "Booklet institutionnel, page 4",
+  },
+  heritage: {
+    title: "Un patrimoine écologique exceptionnel",
+    intro: "Le Couloir Vert abrite et vise à protéger :",
+    items: [
+      "Plus de 100 000 km² de forêts primaires",
+      "Environ 60 000 km² de tourbières",
+      "Une biodiversité d’importance mondiale",
+    ],
+    text: "Il ne s’agit pas d’un espace fermé aux activités humaines, mais d’un territoire à vocations multiples, où les activités productives sont autorisées, encouragées et encadrées lorsqu’elles respectent les objectifs écologiques et sociaux du programme.",
+    source: "Booklet institutionnel, page 4 ; décret n°25/04, article 3",
+  },
+  answers: {
+    title: "Trois réponses à trois urgences nationales",
+    items: [
+      {
+        title: "Sécurité et stabilité",
+        text: "Développer un dispositif impliquant les communautés, les forces de défense, de sécurité et l’utilisation des nouvelles technologies pour restaurer la paix et la sécurité dans les provinces de l’Est.",
+      },
+      {
+        title: "Emploi et prospérité",
+        text: "Contribuer à la création de 500 000 emplois à travers la transformation agro-industrielle, l’électrification, les infrastructures et la formation des jeunes. Transférer un million de tonnes de denrées alimentaires des Kivus vers Kinshasa.",
+      },
+      {
+        title: "Conservation forestière",
+        text: "Renforcer la protection de plus de 100 000 km² de forêts tropicales primaires, préservant les tourbières et la biodiversité d’importance mondiale du bassin du Congo.",
+      },
+    ],
+    pillars:
+      "Le Couloir Vert, c’est : un projet de sécurité, de préservation, de production, de transformation et de mobilité — cinq piliers indissociables d’une vision intégrée du développement durable.",
+    note: "Ces engagements sont des objectifs du programme, et non des résultats déjà atteints.",
+    source: "Booklet institutionnel, page 8",
+  },
+  presidential: {
+    intro:
+      "Le Couloir Vert est une initiative du Président de la République. Il traduit la volonté du Chef de l’État de donner un cadre concret et opérationnel à l’ambition de faire de la RDC un « pays solution », tout en répondant aux priorités immédiates de la population.",
+    advisorMissions: [
+      "Assurer la coordination stratégique et institutionnelle",
+      "Superviser les programmes et projets",
+      "Faciliter les infrastructures structurantes",
+      "Collaborer avec les ministères sectoriels",
+      "Assurer le suivi et l’évaluation des actions engagées pour le compte du Président",
+    ],
+    source: "Booklet institutionnel, page 12 ; ordonnance n°26/025, article 2",
+  },
+  administration: {
+    title: "Ce qui est attendu de l’administration",
+    intro:
+      "L’administration est appelée à jouer un rôle actif à tous les niveaux — national, provincial et local :",
+    items: [
+      {
+        title: "Application des textes",
+        text: "Faciliter l’application des textes et des mesures d’exécution du programme.",
+      },
+      {
+        title: "Coordination interinstitutionnelle",
+        text: "Participer activement à la coordination entre institutions et accompagner les consultations territoriales.",
+      },
+      {
+        title: "Déploiement et suivi",
+        text: "Soutenir le déploiement des infrastructures, de l’énergie et des investissements, et veiller au respect des droits des communautés.",
+      },
+      {
+        title: "Transparence et redevabilité",
+        text: "Contribuer au suivi, à la transparence et à la redevabilité du programme à tous les échelons.",
+      },
+    ],
+    source: "Booklet institutionnel, page 13",
+  },
+  actors: {
+    title: "Les acteurs du Couloir Vert",
+    columns: [
+      {
+        title: "Niveau institutionnel",
+        items: [
+          "Présidence de la République",
+          "Bureau du Conseiller spécial",
+          "Ministères sectoriels",
+          "Administrations publiques compétentes",
+          "Autorités provinciales et locales",
+        ],
+      },
+      {
+        title: "Niveau territorial",
+        items: [
+          "Communautés locales",
+          "Peuples autochtones",
+          "Entités territoriales décentralisées",
+          "Société civile",
+          "Structures communautaires",
+        ],
+      },
+      {
+        title: "Partenaires et investisseurs",
+        items: [
+          "Union européenne",
+          "Fondation Schmidt Family",
+          "ICCN & Fondation Virunga",
+          "Services de sécurité (FARDC)",
+          "Investisseurs responsables",
+        ],
+      },
+    ],
+    source: "Booklet institutionnel, page 15",
+  },
+  implementers: {
+    title: "Trois acteurs clés de la mise en œuvre",
+    items: [
+      {
+        title: "ICCN",
+        text: "Organisme public chargé de la gestion des aires protégées d’intérêt national et des parcs nationaux. C’est l’établissement public en charge du Couloir Vert Kivu-Kinshasa.",
+      },
+      {
+        title: "Fondation Virunga",
+        text: "Apporte un appui technique et opérationnel déterminant. C’est le partenaire privé en charge de la gestion et du développement du Couloir Vert Kivu-Kinshasa dans le cadre d’un partenariat public-privé avec l’ICCN.",
+      },
+      {
+        title: "Bureau du Conseiller spécial",
+        text: "Assure la coordination stratégique et institutionnelle de l’ensemble : cohérence des priorités, suivi des projets, évaluation des impacts et interface avec les entités étatiques.",
+      },
+    ],
+    source: "Booklet institutionnel, page 16",
+  },
+} as const;

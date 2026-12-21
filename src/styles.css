@@ -2261,3 +2261,85 @@
     scroll-margin-top: 110px;
   }
 }
+
+/* Éléments repris du booklet institutionnel */
+.booklet h2 {
+  font-size: 34px;
+}
+.booklet-figure {
+  margin: 24px 0 56px;
+}
+.booklet-figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.booklet-figure figcaption {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  margin-top: 8px;
+}
+.booklet-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+}
+.booklet-columns p {
+  line-height: 1.8;
+  margin: 12px 0;
+}
+.booklet-list {
+  margin: 14px 0;
+  padding-left: 18px;
+  list-style: disc;
+  line-height: 1.9;
+}
+.booklet-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.booklet-tags li {
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.booklet-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  margin-top: 30px;
+}
+.booklet-cards-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.booklet-actor {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.booklet-actor h3 {
+  font-weight: 600;
+  color: var(--forest);
+}
+.booklet-quote {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--forest);
+  margin: 40px 0 12px;
+  max-width: 860px;
+}
+@media (max-width: 900px) {
+  .booklet-columns,
+  .booklet-cards,
+  .booklet-cards-4 {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .booklet h2 {
+    font-size: 28px;
+  }
+}
