@@ -1,10 +1,15 @@
-// Remplace @lovable.dev/ai-gateway : appel direct à l'API « Responses » d'OpenAI
-// (ou de tout service compatible), en flux SSE.
+// Moteur de l'assistant Couloir Vert.
 //
-// Variables d'environnement :
-//   OPENAI_API_KEY  (obligatoire)  clé API
-//   AI_MODEL        (facultatif)   modèle, par défaut "gpt-5-mini"
-//   AI_BASE_URL     (facultatif)   par défaut "https://api.openai.com/v1"
+// Par défaut : Vercel AI Gateway, authentifié automatiquement par le jeton OIDC
+// que Vercel transmet à chaque fonction (en-tête x-vercel-oidc-token).
+// Aucune clé à créer ni à stocker sur un déploiement Vercel.
+//
+// Variables d'environnement (toutes facultatives) :
+//   AI_MODEL            modèles à essayer dans l'ordre, séparés par des virgules
+//                       (défaut : modèles éligibles aux crédits gratuits d'AI Gateway)
+//   AI_GATEWAY_API_KEY  clé AI Gateway (utile hors Vercel, ex. en local)
+//   AI_BASE_URL         autre service compatible « Chat Completions »
+//   OPENAI_API_KEY      clé pour AI_BASE_URL (ex. https://api.openai.com/v1)
 import { serverEnv } from "./env";
 
 export type ResponsesInputItem = {
@@ -37,31 +42,56 @@ type StreamParams = {
   input: ResponsesInputItem[];
 };
 
+const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1";
+const DEFAULT_MODELS = [
+  "mistral/mistral-5-nano",
+  "meta/muse-glimmer-1.5",
+  "nvidia/nemotron-3.5-lightning-free",
+];
+
+function endpoint(oidcToken?: string | null) {
+  const customUrl = serverEnv("AI_BASE_URL");
+  if (customUrl) {
+    return { baseUrl: customUrl.replace(/\/+$/, ""), token: serverEnv("OPENAI_API_KEY") };
+  }
+  return {
+    baseUrl: GATEWAY_URL,
+    token: serverEnv("AI_GATEWAY_API_KEY") || oidcToken || serverEnv("VERCEL_OIDC_TOKEN"),
+  };
+}
+
 export async function streamResponse(
   params: StreamParams,
-  options: { signal?: AbortSignal } = {},
+  options: { signal?: AbortSignal; oidcToken?: string | null } = {},
 ): Promise<AsyncIterable<ResponseStreamEvent>> {
-  const apiKey = serverEnv("OPENAI_API_KEY");
-  if (!apiKey) throw new GatewayError("OPENAI_API_KEY manquante", 503, "missing_api_key", null);
-  const baseUrl = (serverEnv("AI_BASE_URL") ?? "https://api.openai.com/v1").replace(/\/+$/, "");
-  // Le modèle choisi dans le code (ex. "openai/gpt-6-astra") peut être remplacé par AI_MODEL.
-  const model = serverEnv("AI_MODEL") ?? "gpt-5-mini";
+  const { baseUrl, token } = endpoint(options.oidcToken);
+  if (!token) throw new GatewayError("Service IA non configuré", 503, "missing_credentials", null);
 
-  const response = await fetch(`${baseUrl}/responses`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model,
-      instructions: params.instructions,
-      input: params.input,
-      stream: true,
-      store: false,
-    }),
-    ...(options.signal ? { signal: options.signal } : {}),
-  });
+  const models = (serverEnv("AI_MODEL") ?? "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  const candidates = models.length ? models : DEFAULT_MODELS;
 
-  const requestId = response.headers.get("x-request-id");
-  if (!response.ok || !response.body) {
+  const messages = [
+    { role: "system", content: params.instructions },
+    ...params.input.map((m) => ({
+      role: m.role === "developer" ? "system" : m.role,
+      content: m.content,
+    })),
+  ];
+
+  let lastError: GatewayError | null = null;
+  for (const model of candidates) {
+    const response = await fetch(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ model, messages, stream: true }),
+      ...(options.signal ? { signal: options.signal } : {}),
+    });
+    const requestId = response.headers.get("x-request-id") ?? response.headers.get("x-vercel-id");
+    if (response.ok && response.body) return parseChatStream(response.body, requestId);
+
     let code = "http_error";
     try {
       const body = (await response.json()) as { error?: { code?: string; type?: string } };
@@ -69,49 +99,63 @@ export async function streamResponse(
     } catch {
       /* corps non JSON */
     }
-    // 402 = crédits épuisés (même sémantique que la passerelle Lovable)
-    const status = code === "insufficient_quota" ? 402 : response.status;
-    throw new GatewayError(`Erreur du service IA (${response.status})`, status, code, requestId);
+    lastError = new GatewayError(
+      `Erreur du service IA (${response.status}, ${model})`,
+      response.status,
+      code,
+      requestId,
+    );
+    console.error(`[assistant] ${model} : HTTP ${response.status} ${code}`);
+    // Erreur d'authentification : inutile d'essayer un autre modèle.
+    if (response.status === 401) break;
   }
-
-  return parseSse(response.body, requestId);
+  throw lastError ?? new GatewayError("Service IA indisponible", 503, "unavailable", null);
 }
 
-async function* parseSse(
+// Convertit le flux « Chat Completions » en événements de type « Responses »
+// attendus par assistant.server.ts et assistant-public.server.ts.
+async function* parseChatStream(
   body: ReadableStream<Uint8Array>,
   requestId: string | null,
 ): AsyncGenerator<ResponseStreamEvent> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  let finish: string | null = null;
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
       let index: number;
-      while ((index = buffer.indexOf("\n\n")) !== -1) {
-        const chunk = buffer.slice(0, index);
-        buffer = buffer.slice(index + 2);
-        const data = chunk
-          .split("\n")
-          .filter((line) => line.startsWith("data:"))
-          .map((line) => line.slice(5).trimStart())
-          .join("\n");
+      while ((index = buffer.indexOf("\n")) !== -1) {
+        const line = buffer.slice(0, index).trim();
+        buffer = buffer.slice(index + 1);
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
         if (!data || data === "[DONE]") continue;
-        let event: ResponseStreamEvent;
+        let chunk: {
+          error?: unknown;
+          choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[];
+        };
         try {
-          event = JSON.parse(data) as ResponseStreamEvent;
+          chunk = JSON.parse(data);
         } catch {
           continue;
         }
-        if (event.type === "error" || event.type === "response.failed") {
-          throw new GatewayError("Le service IA a renvoyé une erreur", 502, event.type, requestId);
+        if (chunk.error) {
+          throw new GatewayError("Erreur du service IA", 502, "stream_error", requestId);
         }
-        yield event;
+        const choice = chunk.choices?.[0];
+        const delta = choice?.delta?.content;
+        if (delta) yield { type: "response.output_text.delta", delta };
+        if (choice?.finish_reason) finish = choice.finish_reason;
       }
     }
   } finally {
     reader.releaseLock();
   }
+  // Une réponse coupée par la longueur maximale reste exploitable.
+  if (finish === "length") console.warn("[assistant] réponse tronquée (longueur maximale)");
+  yield { type: "response.completed" };
 }
