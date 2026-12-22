@@ -4,7 +4,10 @@
 // que Vercel transmet à chaque fonction (en-tête x-vercel-oidc-token).
 // Aucune clé à créer ni à stocker sur un déploiement Vercel.
 //
+// Avec GEMINI_API_KEY (clé gratuite Google AI Studio), l'assistant utilise Gemini.
+//
 // Variables d'environnement (toutes facultatives) :
+//   GEMINI_API_KEY      clé Gemini (prioritaire si présente)
 //   AI_MODEL            modèles à essayer dans l'ordre, séparés par des virgules
 //                       (défaut : modèles éligibles aux crédits gratuits d'AI Gateway)
 //   AI_GATEWAY_API_KEY  clé AI Gateway (utile hors Vercel, ex. en local)
@@ -43,6 +46,8 @@ type StreamParams = {
 };
 
 const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1";
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
+const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 const DEFAULT_MODELS = [
   "mistral/mistral-5-nano",
   "meta/muse-glimmer-1.5",
@@ -50,13 +55,22 @@ const DEFAULT_MODELS = [
 ];
 
 function endpoint(oidcToken?: string | null) {
+  const gemini = serverEnv("GEMINI_API_KEY");
+  if (gemini) return { baseUrl: GEMINI_URL, token: gemini, models: GEMINI_MODELS, gemini: true };
   const customUrl = serverEnv("AI_BASE_URL");
   if (customUrl) {
-    return { baseUrl: customUrl.replace(/\/+$/, ""), token: serverEnv("OPENAI_API_KEY") };
+    return {
+      baseUrl: customUrl.replace(/\/+$/, ""),
+      token: serverEnv("OPENAI_API_KEY"),
+      models: DEFAULT_MODELS,
+      gemini: false,
+    };
   }
   return {
     baseUrl: GATEWAY_URL,
     token: serverEnv("AI_GATEWAY_API_KEY") || oidcToken || serverEnv("VERCEL_OIDC_TOKEN"),
+    models: DEFAULT_MODELS,
+    gemini: false,
   };
 }
 
@@ -64,14 +78,14 @@ export async function streamResponse(
   params: StreamParams,
   options: { signal?: AbortSignal; oidcToken?: string | null } = {},
 ): Promise<AsyncIterable<ResponseStreamEvent>> {
-  const { baseUrl, token } = endpoint(options.oidcToken);
+  const { baseUrl, token, models: defaults, gemini } = endpoint(options.oidcToken);
   if (!token) throw new GatewayError("Service IA non configuré", 503, "missing_credentials", null);
 
   const models = (serverEnv("AI_MODEL") ?? "")
     .split(",")
     .map((m) => m.trim())
     .filter(Boolean);
-  const candidates = models.length ? models : DEFAULT_MODELS;
+  const candidates = models.length ? models : defaults;
 
   const messages = [
     { role: "system", content: params.instructions },
@@ -86,7 +100,12 @@ export async function streamResponse(
     const response = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ model, messages, stream: true }),
+      body: JSON.stringify({
+        model,
+        messages,
+        stream: true,
+        ...(gemini ? { reasoning_effort: "low" } : {}),
+      }),
       ...(options.signal ? { signal: options.signal } : {}),
     });
     const requestId = response.headers.get("x-request-id") ?? response.headers.get("x-vercel-id");
